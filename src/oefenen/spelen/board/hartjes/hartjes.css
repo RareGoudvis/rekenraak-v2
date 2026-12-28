@@ -1,0 +1,405 @@
+/* The pairs games: Hartjes koppelen (Valentijn, hearts) and Voetbalkaartjes (footballs on a pitch). Sticker look:
+   flat fills under a thick dark outline (spelen.css tokens), CSS-only flips. */
+.hj-root {
+  --hj-pink: color-mix(in srgb, var(--accent-getallenkennis) 55%, var(--kiosk-paper));
+  --hj-pink-soft: color-mix(in srgb, var(--accent-getallenkennis) 14%, var(--kiosk-paper));
+  --hj-pink-mid: color-mix(in srgb, var(--accent-getallenkennis) 30%, var(--kiosk-paper));
+  --hj-grass-2: color-mix(in srgb, var(--accent-metendrekenen) 62%, var(--kiosk-paper));
+  --hj-plaster: color-mix(in srgb, var(--accent-vraagstukken) 30%, var(--kiosk-paper));
+  /* The largest heart; picture boards may go a little bigger. */
+  --hj-max: 210px;
+  /* The sign and the pair counter above the board. */
+  --hj-top-h: 92px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  overflow: hidden;
+  overflow: clip;
+  container-type: size;
+  background: color-mix(in srgb, var(--accent-getallenkennis) 8%, var(--kiosk-paper));
+}
+.hj-deco {
+  position: absolute;
+  right: -40px;
+  bottom: -50px;
+  width: 260px;
+  fill: var(--hj-pink-soft);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+/* ── The sign and the pairs found ─────────────────────────────────────────── */
+.hj-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2) var(--sp-4); }
+.hj-sign {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-5);
+  border: var(--spel-line) solid var(--spel-ink);
+  border-radius: var(--radius-pill);
+  background: var(--kiosk-paper);
+  box-shadow: 0 4px 0 var(--spel-ink);
+  font-size: var(--kiosk-text-lg);
+  font-weight: 800;
+  text-align: center;
+}
+.hj-count { display: inline-flex; gap: 4px; }
+.hj-dot { width: 26px; height: 24px; fill: var(--kiosk-paper); stroke: var(--spel-ink); stroke-width: 7; }
+.hj-dot.is-on { fill: var(--hj-pink); animation: hj-pop 360ms var(--ease-spring) both; }
+.hj-dot.is-ball { opacity: .5; }
+.hj-dot.is-ball.is-on { fill: var(--kiosk-paper); opacity: 1; }
+.hj-dot-patch { fill: var(--spel-ink); stroke: none; }
+@keyframes hj-pop { from { transform: scale(.4); } }
+/* Onmogelijk: the wrong guesses left on this board (flat: a label, not a button). */
+.hj-tries {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 2px var(--sp-3) 2px var(--sp-2);
+  border: var(--spel-line) solid var(--spel-ink);
+  border-radius: var(--radius-pill);
+  background: var(--kiosk-paper);
+  font-size: calc(var(--kiosk-text-lg) * .8);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hj-tries b { font-variant-numeric: tabular-nums; }
+.hj-tries .hj-dot { width: 22px; height: 20px; }
+.hj-tries.is-hit { animation: hj-nope 420ms ease-out; }
+.hj-tries.is-low { background: var(--hj-pink-soft); }
+
+
+/* ── The board: cards per row from gridOf (hearts.ts), sized to the stage ─── */
+.hj-grid {
+  --hj-cols: var(--hj-cols-l);
+  --hj-rows: var(--hj-rows-l);
+  /* A card's width; its height is .94 ×, its slot 1.08 × 1.02. */
+  --hj-w: max(var(--spel-tap), min(var(--hj-max), calc((100cqw - 2 * var(--sp-4)) / var(--hj-cols) / 1.08), calc((100cqh - var(--hj-top-h)) / var(--hj-rows) / 1.02)));
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  width: calc(var(--hj-cols) * var(--hj-w) * 1.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+}
+@container (orientation: portrait) {
+  .hj-grid { --hj-cols: var(--hj-cols-p); --hj-rows: var(--hj-rows-p); }
+}
+/* A tall phone: three across gives bigger cards than four, even with one card alone on the last row. */
+@container (max-aspect-ratio: 1 / 2) {
+  .hj-grid { --hj-cols: var(--hj-cols-t); --hj-rows: var(--hj-rows-t); }
+}
+@container (orientation: landscape) and (max-height: 380px) {
+  .hj-grid { --hj-cols: var(--hj-cols-s); --hj-rows: var(--hj-rows-s); }
+}
+.hj-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--hj-w) * 1.08);
+  height: calc(var(--hj-w) * 1.02);
+  perspective: 900px;
+  animation: hj-in 320ms var(--ease-spring) both;
+  animation-delay: calc(var(--k) * 22ms);
+}
+@keyframes hj-in { from { opacity: 0; transform: scale(.6); } }
+.hj-card {
+  position: relative;
+  display: block;
+  width: var(--hj-w);
+  height: calc(var(--hj-w) * .94);
+  min-width: var(--spel-tap);
+  min-height: var(--spel-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kiosk-ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hj-card:disabled { cursor: default; }
+.hj-card:focus-visible { outline: none; }
+.hj-card:focus-visible .hj-heart path:first-child,
+.hj-card:focus-visible .hj-ball-rim { stroke-width: 9; }
+.hj-card:not(:disabled):active .hj-flip { transform: scale(.96); }
+/* A sum and a wrong answer: a little "no" shake once both have turned. */
+.hj-card.is-nope { animation: hj-nope 420ms 400ms ease-in-out both; }
+@keyframes hj-nope { 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }
+.hj-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 380ms var(--ease-out);
+}
+.hj-card.is-open .hj-flip { transform: rotateY(180deg); }
+.hj-side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hj-front { transform: rotateY(180deg); }
+.hj-heart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hj-heart-back { fill: var(--hj-pink); stroke: var(--spel-ink); stroke-width: 5; stroke-linejoin: round; }
+.hj-heart-mini { fill: var(--kiosk-paper); opacity: .85; }
+.hj-heart-front { fill: var(--kiosk-paper); stroke: var(--spel-ink); stroke-width: 5; stroke-linejoin: round; }
+/* A pair found: both hearts go pink and stay open. */
+.hj-card.is-solved .hj-heart-front { fill: var(--hj-pink-mid); }
+.hj-text {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* Every sum on the board one size: the widest line (--hj-chars) fits the heart's belly. */
+  font-size: min(calc(var(--hj-w) * .15), calc(var(--hj-w) * .76 / (var(--hj-chars, 1) * .6)));
+  font-weight: 700;
+  line-height: 1.1;
+  /* A column sum: its lines right-aligned, units under units. */
+  text-align: right;
+  white-space: nowrap;
+}
+.hj-line { display: block; }
+/* A lone breuk stacks narrow: as big as an answer. */
+.hj-card .hj-text.is-breuk { font-size: calc(var(--hj-w) * .3); }
+.hj-card.is-answer .hj-text { font-size: calc(var(--hj-w) * .22); }
+/* A pack's picture card (a breuk as a pizza): bigger hearts so the picture reads (about 120 px). */
+.hj-root.has-pictures { --hj-max: 230px; }
+.hj-pic {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  width: 64%;
+  height: 64%;
+  transform: translate(-50%, -50%);
+}
+
+/* ── A broken heart: two halves along a jagged crack, tilted apart; a plaster once paired ── */
+.hj-half { transform-box: view-box; transform-origin: 50px 93px; }
+.hj-heart.is-broken .hj-half.is-l { transform: rotate(-6deg) translateX(-1.5px); animation: hj-break-l 460ms var(--ease-spring) both; }
+.hj-heart.is-broken .hj-half.is-r { transform: rotate(6deg) translateX(1.5px); animation: hj-break-r 460ms var(--ease-spring) both; }
+.hj-heart.is-patched .hj-half.is-l { animation: hj-mend-l 380ms var(--ease-out) both; }
+.hj-heart.is-patched .hj-half.is-r { animation: hj-mend-r 380ms var(--ease-out) both; }
+@keyframes hj-break-l { from { transform: none; } }
+@keyframes hj-break-r { from { transform: none; } }
+@keyframes hj-mend-l { from { transform: rotate(-6deg) translateX(-1.5px); } }
+@keyframes hj-mend-r { from { transform: rotate(6deg) translateX(1.5px); } }
+.hj-crack-edge { fill: none; stroke: var(--spel-ink); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+.hj-heart.is-patched .hj-crack-edge { stroke-width: 4; }
+.hj-plaster { transform-box: fill-box; transform-origin: center; animation: hj-plaster 520ms 160ms var(--ease-spring) both; }
+@keyframes hj-plaster { from { scale: 0; rotate: -50deg; opacity: 0; } }
+.hj-plaster-band { fill: var(--hj-plaster); stroke: var(--spel-ink); stroke-width: 2.5; }
+.hj-plaster-pad { fill: color-mix(in srgb, var(--kiosk-paper) 60%, var(--hj-plaster)); stroke: color-mix(in srgb, var(--spel-ink) 35%, var(--hj-plaster)); stroke-width: 1; }
+.hj-plaster-dot { fill: color-mix(in srgb, var(--spel-ink) 35%, var(--hj-plaster)); }
+
+/* ── A pair found: the moment (PAIR_MOMENT_MS, hearts.ts; the percentages below follow its timeline) ──
+   0–26 %: the second card flips. 26–55 %: both cards lift off their slots and fly together (their slots stay empty
+   until 72 %). Hearts: a big heart pops where they meet, pulses and bursts into little hearts and stars (the hit,
+   PAIR_HIT_MS ≈ 72 %). Balls: one ball bounces off them in an arc into a little net, confetti and "Goal!" (≈ 72 %).
+   Every piece sits at the board's top left and moves by translate to its spot (--ax … --ny, set by PairMoment). */
+.hj-moment { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.hj-moment > * { position: absolute; left: 0; top: 0; }
+.hj-card.is-merging { animation: hj-lift-off var(--hj-moment-ms) linear both; }
+@keyframes hj-lift-off {
+  0%, 25.9% { opacity: 1; scale: 1; }
+  26%, 72% { opacity: 0; scale: .7; }
+  86% { opacity: 1; scale: 1.08; }
+  100% { opacity: 1; scale: 1; }
+}
+.hj-ghost {
+  --fx: var(--ax); --fy: var(--ay); --off: var(--oa, 0px); --turn: -14deg;
+  width: var(--hj-w);
+  height: calc(var(--hj-w) * .94);
+  margin: calc(var(--hj-w) * -.47) 0 0 calc(var(--hj-w) * -.5);
+  opacity: 0;
+  animation: hj-fly var(--hj-moment-ms) both;
+}
+.hj-ghost.is-b { --fx: var(--bx); --fy: var(--by); --off: var(--ob, 0px); --turn: 14deg; }
+.hj-ghost .hj-card { width: 100%; height: 100%; min-width: 0; min-height: 0; cursor: default; }
+@keyframes hj-fly {
+  0%, 25.9% { translate: var(--fx) var(--fy); opacity: 0; scale: 1; rotate: 0deg; }
+  26% { translate: var(--fx) var(--fy); opacity: 1; scale: 1; animation-timing-function: var(--ease-out); }
+  33% { translate: var(--fx) calc(var(--fy) - var(--hj-w) * .08); scale: 1.1; rotate: 0deg; animation-timing-function: cubic-bezier(.45, 0, .4, 1); }
+  55% { translate: calc(var(--mx) + var(--off)) var(--my); opacity: 1; scale: .72; rotate: var(--turn); }
+  61%, 100% { translate: var(--mx) var(--my); opacity: 0; scale: .45; rotate: 0deg; }
+}
+/* Hearts: one big heart that pulses and bursts. */
+.hj-big {
+  width: calc(var(--hj-w) * 1.1);
+  height: calc(var(--hj-w) * 1.03);
+  margin: calc(var(--hj-w) * -.52) 0 0 calc(var(--hj-w) * -.55);
+  translate: var(--mx) var(--my);
+  overflow: visible;
+  fill: var(--hj-pink);
+  stroke: var(--spel-ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  animation: hj-big var(--hj-moment-ms) both;
+}
+.hj-big-shine { fill: none; stroke: var(--kiosk-paper); stroke-width: 6; stroke-linecap: round; opacity: .85; }
+@keyframes hj-big {
+  0%, 53% { scale: 0; opacity: 1; }
+  60% { scale: 1.18; animation-timing-function: ease-in-out; }
+  65% { scale: .94; }
+  71% { scale: 1.08; opacity: 1; }
+  79%, 100% { scale: 1.45; opacity: 0; }
+}
+.hj-mini {
+  width: calc(var(--hj-w) * .4 * var(--s));
+  height: calc(var(--hj-w) * .376 * var(--s));
+  margin: calc(var(--hj-w) * -.188 * var(--s)) 0 0 calc(var(--hj-w) * -.2 * var(--s));
+  overflow: visible;
+  fill: var(--hj-pink);
+  stroke: var(--spel-ink);
+  stroke-width: 8;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: hj-mini var(--hj-moment-ms) both;
+}
+.hj-mini.is-star { fill: var(--spel-star); stroke-width: 6; }
+@keyframes hj-mini {
+  0%, 70% { translate: var(--mx) var(--my); opacity: 0; scale: .2; rotate: 0deg; }
+  73% { opacity: 1; animation-timing-function: var(--ease-out); }
+  92% { opacity: 1; }
+  100% { translate: calc(var(--mx) + var(--dx) * var(--hj-w)) calc(var(--my) + var(--dy) * var(--hj-w)); opacity: 0; scale: 1; rotate: calc(var(--dx) * 40deg); }
+}
+/* Balls: the kick off the two cards, in an arc into the net (x moves evenly, y goes up and down). */
+.hj-kick {
+  width: calc(var(--hj-w) * .5);
+  height: calc(var(--hj-w) * .47);
+  margin: calc(var(--hj-w) * -.235) 0 0 calc(var(--hj-w) * -.25);
+  opacity: 0;
+  animation: hj-kick-x var(--hj-moment-ms) both;
+}
+.hj-kick-arc { position: relative; display: block; width: 100%; height: 100%; animation: hj-kick-y var(--hj-moment-ms) both; }
+@keyframes hj-kick-x {
+  0%, 53% { translate: var(--mx) var(--my); opacity: 0; scale: .5; }
+  57% { translate: var(--mx) var(--my); opacity: 1; scale: 1; }
+  72% { translate: var(--nx) var(--ny); opacity: 1; scale: .8; }
+  80% { translate: var(--nx) calc(var(--ny) + var(--hj-w) * .06); opacity: 1; scale: .78; }
+  100% { translate: var(--nx) calc(var(--ny) + var(--hj-w) * .14); opacity: 0; scale: .74; }
+}
+@keyframes hj-kick-y {
+  0%, 57% { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  65% { translate: 0 calc(var(--hj-w) * -.5); rotate: 220deg; animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  72% { translate: 0 0; rotate: 420deg; }
+  100% { translate: 0 0; rotate: 470deg; }
+}
+.hj-net {
+  width: calc(var(--hj-w) * 1.05);
+  height: calc(var(--hj-w) * .79);
+  margin: calc(var(--hj-w) * -.47) 0 0 calc(var(--hj-w) * -.525);
+  translate: var(--nx) var(--ny);
+  opacity: 0;
+  animation: hj-net var(--hj-moment-ms) both;
+}
+@keyframes hj-net {
+  0%, 40% { scale: 0; opacity: 0; }
+  50% { scale: 1.12; opacity: 1; }
+  56%, 71% { scale: 1; opacity: 1; }
+  76% { scale: 1.1 1.04; }
+  84% { scale: 1; opacity: 1; }
+  100% { scale: .9; opacity: 0; }
+}
+.hj-goalnet { display: block; width: 100%; height: 100%; overflow: visible; }
+.hj-goalnet-back { fill: color-mix(in srgb, var(--spel-grass) 55%, var(--spel-ink)); }
+.hj-goalnet-mesh path { fill: none; stroke: var(--kiosk-paper); stroke-width: 1.8; }
+.hj-goalnet-mesh { transform-box: view-box; transform-origin: 60px 48px; animation: hj-mesh var(--hj-moment-ms) both; }
+@keyframes hj-mesh { 0%, 71% { scale: 1; } 77% { scale: 1.08 1.12; } 86%, 100% { scale: 1; } }
+.hj-goalnet-frame-ink { fill: none; stroke: var(--spel-ink); stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
+.hj-goalnet-frame { fill: none; stroke: var(--kiosk-paper); stroke-width: 5.5; stroke-linejoin: round; stroke-linecap: round; }
+.hj-goalnet-ground { fill: none; stroke: var(--spel-ink); stroke-width: 4; stroke-linecap: round; opacity: .35; }
+
+/* ── Voetballen: footballs on a mown pitch ────────────────────────────────── */
+.hj-root.is-ball { background: repeating-linear-gradient(90deg, var(--spel-grass) 0 12.5%, var(--hj-grass-2) 12.5% 25%); }
+.hj-pitch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hj-pitch path, .hj-pitch circle { fill: none; stroke: var(--kiosk-paper); stroke-width: 5px; opacity: .6; vector-effect: non-scaling-stroke; }
+.hj-pitch .hj-pitch-spot { fill: var(--kiosk-paper); }
+.hj-ball-back, .hj-ball-front { fill: var(--kiosk-paper); }
+.hj-ball-patch { fill: var(--spel-ink); }
+.hj-front .hj-ball-patch { fill: color-mix(in srgb, var(--spel-ink) 12%, var(--kiosk-paper)); }
+.hj-ball-seam { fill: none; stroke: var(--spel-ink); stroke-width: 3; stroke-linecap: round; }
+.hj-ball-rim { fill: none; stroke: var(--spel-ink); stroke-width: 5; }
+.hj-card.is-solved .hj-ball-front { fill: color-mix(in srgb, var(--spel-star) 38%, var(--kiosk-paper)); }
+/* A ball logged as a mistake goes flat on the grass; paired later it pumps up round again under its plaster. */
+.hj-ball-body { transform-box: view-box; transform-origin: 50px 90px; }
+.hj-ball.is-broken .hj-ball-body { transform: scale(1.1, .66); animation: hj-deflate 520ms var(--ease-out) both; }
+.hj-ball.is-patched .hj-ball-body { animation: hj-pump 460ms var(--ease-spring) both; }
+@keyframes hj-deflate { from { transform: none; } }
+@keyframes hj-pump { from { transform: scale(1.1, .66); } }
+.hj-ball-crease { fill: none; stroke: var(--spel-ink); stroke-width: 3; stroke-linecap: round; }
+.hj-root.is-ball .hj-card.is-broken .hj-text { top: 64%; }
+.hj-root.is-ball .hj-card.is-broken .hj-pic { top: 64%; height: 48%; }
+/* A pair of balls: "Goal!" over the net, with the confetti. */
+.hj-moment > .hj-goal {
+  left: var(--nx);
+  top: calc(var(--ny) - var(--hj-w) * .5);
+  z-index: 3;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-6);
+  border: var(--spel-line) solid var(--spel-ink);
+  border-radius: var(--radius-pill);
+  background: var(--spel-star);
+  box-shadow: 0 6px 0 var(--spel-ink);
+  font-size: var(--kiosk-text-lg);
+  font-weight: 900;
+  white-space: nowrap;
+  translate: -50% -50%;
+  rotate: -6deg;
+  pointer-events: none;
+  animation: hj-goal 820ms var(--ease-spring) both;
+}
+@keyframes hj-goal { 0% { scale: .3; opacity: 0; } 22% { scale: 1.12; opacity: 1; } 70% { scale: 1; opacity: 1; } 100% { scale: 1; opacity: 0; translate: -50% -90%; } }
+
+/* "Hoe los ik dit op?": everything waits. */
+.hj-root.is-paused *,
+.hj-root.is-paused *::after { animation-play-state: paused; }
+
+@container (orientation: portrait) {
+  .hj-top { max-width: 100%; }
+}
+@media (orientation: portrait) {
+  .hj-root { --hj-top-h: 118px; }
+}
+@media (max-height: 460px) {
+  .hj-root { padding-top: var(--sp-2); --hj-top-h: 60px; }
+  .hj-deco { display: none; }
+}
+
+/* ── The fail picture (Onmogelijk: no wrong guesses left) ───────────────────── */
+/* SYNC: the colours of .hj-root above. */
+.hj-ending {
+  --hj-pink: color-mix(in srgb, var(--accent-getallenkennis) 55%, var(--kiosk-paper));
+  --hj-pink-mid: color-mix(in srgb, var(--accent-getallenkennis) 30%, var(--kiosk-paper));
+  --hj-grass-2: color-mix(in srgb, var(--accent-metendrekenen) 62%, var(--kiosk-paper));
+  --hj-plaster: color-mix(in srgb, var(--accent-vraagstukken) 30%, var(--kiosk-paper));
+}
+.hj-ending { background: color-mix(in srgb, var(--accent-getallenkennis) 14%, var(--kiosk-paper)); }
+.hj-ending.is-ball { background: repeating-linear-gradient(90deg, var(--spel-grass) 0 12.5%, var(--hj-grass-2) 12.5% 25%); }
+/* The card art fills its box (.hj-heart is absolute): every box keeps the card's 100 × 94 shape. */
+.hj-ending-card, .hj-ending-hero, .hj-ending-wobble { aspect-ratio: 100 / 94; }
+.hj-ending-card { position: absolute; height: 30%; bottom: 10%; left: calc(5% + var(--e) * 15%); rotate: calc(var(--e) * 27deg - 30deg); }
+.hj-ending-card.is-up { bottom: 52%; }
+.hj-ending-card.is-right { left: auto; right: calc(5% + (3 - var(--e)) * 15%); }
+.hj-ending-hero { position: absolute; left: 50%; bottom: 5%; height: 72%; translate: -50% 0; }
+.hj-ending-wobble { position: relative; display: block; height: 100%; animation: spel-wiggle 1.1s ease-in-out infinite; }
+.hj-ending-face { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hj-dizzy path { fill: none; stroke: var(--spel-ink); stroke-width: 4.5; stroke-linecap: round; }
+.hj-ending-hero .hj-heart-front { fill: var(--hj-pink); }
+.hj-ending-net { position: absolute; right: 4%; bottom: 10%; width: 24%; aspect-ratio: 120 / 90; }
+.hj-ending-net svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hj-ending-what {
+  position: absolute;
+  top: 4%;
+  left: calc(39% + var(--e) * 10%);
+  font-size: calc(var(--kiosk-text-lg) * 1.2);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--spel-ink);
+  animation: spel-bounce 1s ease-in-out infinite;
+  animation-delay: calc(var(--e) * -.3s);
+}
+
+/* Word cards (Frans): the pupil font, centred lines, and the answers fitted to the longest one (--hj-answer-chars). */
+.hj-text.is-words { font-family: var(--kid-font); font-weight: 800; text-align: center; }
+.hj-card.is-answer .hj-text.is-words { font-size: min(calc(var(--hj-w) * .22), calc(var(--hj-w) * .76 / (var(--hj-answer-chars, 1) * .56))); }

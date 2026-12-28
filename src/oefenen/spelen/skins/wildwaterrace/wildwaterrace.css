@@ -1,0 +1,256 @@
+/* Wildwaterrace: two rafts down a wild river to the waterfall (art.tsx). Flat fills under the --spel-ink outline,
+   theme tokens mixed into river colours. The banks and the flow lines scroll with the rafts (course/useCourse.ts), the
+   moments are CSS keyed by the screen; every loop and burst is transforms and opacity only. */
+.ww-app {
+  --ww-water: color-mix(in srgb, color-mix(in srgb, var(--accent-bewerkingen) 65%, var(--accent-metendrekenen)) 62%, var(--kiosk-paper));
+  --ww-water-deep: color-mix(in srgb, color-mix(in srgb, var(--accent-bewerkingen) 75%, var(--accent-metendrekenen)) 80%, var(--text-main));
+  --ww-lake: color-mix(in srgb, var(--accent-bewerkingen) 38%, var(--ww-water));
+  --ww-grass: var(--kid-hill);
+  --ww-grass-near: color-mix(in srgb, var(--kid-hill) 80%, var(--accent-metendrekenen));
+  --ww-mud: color-mix(in srgb, var(--accent-vraagstukken) 28%, var(--text-muted));
+  --ww-sand: color-mix(in srgb, var(--mab-e) 38%, var(--kiosk-paper));
+  --ww-rock: color-mix(in srgb, var(--text-muted) 50%, var(--kiosk-paper));
+  --ww-cliff: color-mix(in srgb, var(--ww-mud) 75%, var(--text-main));
+  --ww-leaf: color-mix(in srgb, var(--kid-hill) 55%, var(--accent-metendrekenen));
+  --ww-pine: color-mix(in srgb, var(--accent-metendrekenen) 60%, var(--text-main));
+  --ww-wood: color-mix(in srgb, var(--accent-vraagstukken) 45%, var(--text-main));
+  --ww-vest: var(--mab-e);
+  --ww-skin: var(--kid-tint-4);
+  --spel-sky: var(--ww-grass);
+  --duel-scene-h: 52%;
+}
+.ww-app .duel-half { background: color-mix(in srgb, var(--duel-team) 20%, var(--bg-surface)); }
+.ww-app .duel-half.is-got { background: color-mix(in srgb, var(--duel-team) 40%, var(--bg-surface)); }
+
+.ww-scene { position: absolute; inset: 0; overflow: hidden; background: var(--ww-grass); }
+.ww-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ww-svg * { stroke-linejoin: round; stroke-linecap: round; }
+
+/* ── The river and its banks ──────────────────────────────────────────────── */
+.ww-grass { fill: var(--ww-grass); }
+.ww-grass.is-near { fill: var(--ww-grass-near); }
+.ww-mud { fill: var(--ww-mud); }
+.ww-sand { fill: var(--ww-sand); }
+.ww-bank-line { fill: none; stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-water { fill: var(--ww-water); }
+.ww-lake { fill: var(--ww-lake); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-water-deep { fill: var(--ww-water-deep); opacity: .18; }
+.ww-flow path { fill: none; stroke: var(--kiosk-paper); stroke-width: 4px; opacity: .6; }
+.ww-stone { fill: var(--ww-rock); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-rock { fill: var(--ww-rock); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-foam-ring { fill: none; stroke: var(--kiosk-paper); stroke-width: 3px; opacity: .8; animation: ww-foam 1.6s ease-in-out calc(var(--i) * -.37s) infinite alternate; }
+@keyframes ww-foam { from { scale: .9; opacity: .9; } to { scale: 1.18; opacity: .45; } }
+
+/* The waterfall: the lip foams, the curtain rushes, the mist puffs; the lake ripples. */
+.ww-cliff { fill: var(--ww-cliff); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-curtain { fill: color-mix(in srgb, var(--ww-water) 45%, var(--kiosk-paper)); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-curtain-streaks path { fill: none; stroke: var(--kiosk-paper); stroke-width: 5px; stroke-dasharray: 10 14; animation: ww-rush 420ms linear calc(var(--i) * -60ms) infinite; }
+@keyframes ww-rush { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.ww-lip { fill: none; stroke: var(--kiosk-paper); stroke-width: 9px; animation: ww-lip 700ms ease-in-out infinite alternate; }
+@keyframes ww-lip { from { translate: -1px 0; } to { translate: 2px 0; } }
+.ww-mist circle { fill: var(--kiosk-paper); opacity: .7; animation: ww-mist 1.8s ease-in-out calc(var(--i) * -.4s) infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes ww-mist { from { scale: .8; opacity: .5; } to { scale: 1.2; opacity: .85; } }
+.ww-lake-ripples ellipse { fill: none; stroke: var(--kiosk-paper); stroke-width: 2.5px; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ww-ripple 3.2s ease-out calc(var(--i) * 1.05s) infinite; }
+@keyframes ww-ripple { 0% { opacity: .8; scale: .4; } 100% { opacity: 0; scale: 1.5; } }
+.ww-lily path { fill: color-mix(in srgb, var(--accent-metendrekenen) 70%, var(--kiosk-paper)); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-lily-flower { fill: var(--kid-tint-6); stroke: var(--spel-ink); stroke-width: 2px; }
+
+/* Life on the banks. */
+.ww-trunk { fill: var(--ww-wood); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-leaf { fill: var(--ww-leaf); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-pine { fill: var(--ww-pine); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-tree { animation: ww-sway 3.2s ease-in-out infinite alternate; }
+.ww-trees > g:nth-child(2n) .ww-tree { animation-delay: -1.3s; }
+.ww-trees > g:nth-child(3n) .ww-tree { animation-duration: 4.1s; }
+@keyframes ww-sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+.ww-reeds path { fill: none; stroke: color-mix(in srgb, var(--accent-metendrekenen) 70%, var(--text-main)); stroke-width: 4px; }
+.ww-reeds { animation: ww-sway 2.6s ease-in-out infinite alternate; }
+.ww-cattail { fill: var(--ww-wood); stroke: var(--spel-ink); stroke-width: 2px; }
+/* ── The rafts ────────────────────────────────────────────────────────────── */
+.ww-raft-at.is-left { --ww-team: var(--duel-left); }
+.ww-raft-at.is-right { --ww-team: var(--duel-right); }
+.ww-raft-shadow { fill: var(--ww-water-deep); opacity: .35; }
+.ww-tube, .ww-tube-front { fill: var(--ww-team); stroke: var(--spel-ink); stroke-width: 3.5px; }
+.ww-floor { fill: color-mix(in srgb, var(--ww-team) 65%, var(--text-main)); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-tube-shine { fill: none; stroke: color-mix(in srgb, var(--ww-team) 40%, var(--kiosk-paper)); stroke-width: 5px; }
+.ww-rope { fill: var(--kiosk-paper); stroke: var(--spel-ink); stroke-width: 1.5px; }
+.ww-vest { fill: var(--ww-vest); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-vest-strap { fill: none; stroke: color-mix(in srgb, var(--ww-vest) 60%, var(--text-main)); stroke-width: 2.5px; }
+.ww-face { fill: var(--ww-skin); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-eye { fill: var(--spel-ink); }
+.ww-smile { fill: none; stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-smile[d$="Z"] { fill: var(--kid-tint-ring-6); }
+.ww-eye-swirl { fill: none; stroke: var(--spel-ink); stroke-width: 1.6px; }
+.ww-mouth { fill: var(--spel-ink); }
+.ww-helmet { fill: color-mix(in srgb, var(--ww-team) 55%, var(--kiosk-paper)); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-helmet-rim { fill: none; stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-helmet-stripe { fill: none; stroke: var(--ww-team); stroke-width: 3px; }
+.ww-shaft { fill: none; stroke: var(--ww-wood); stroke-width: 5px; }
+.ww-blade { fill: var(--ww-wood); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-hand { fill: var(--ww-skin); stroke: var(--spel-ink); stroke-width: 2px; }
+
+/* Always on the move: the raft bobs, the paddles stroke (the two out of step). */
+.ww-bob { animation: ww-bob 1.5s ease-in-out infinite alternate; }
+.ww-raft-at.is-right .ww-bob { animation-delay: -.7s; }
+@keyframes ww-bob { from { translate: 0 -2px; rotate: -1.5deg; } to { translate: 0 2px; rotate: 1.5deg; } }
+.ww-paddle { transform-origin: 1px -14px; animation: ww-paddle 1.5s ease-in-out infinite alternate; }
+.ww-paddler + .ww-paddler .ww-paddle { animation-delay: -.75s; }
+@keyframes ww-paddle { from { rotate: -20deg; } to { rotate: 24deg; } }
+.ww-paddle.is-up { animation: ww-cheer 420ms ease-in-out infinite alternate; }
+@keyframes ww-cheer { from { rotate: -70deg; translate: 0 -6px; } to { rotate: -82deg; translate: 0 -10px; } }
+
+/* Driving on: the wake and the bow wave (their opacity follows the speed), the wave of a catch-up. */
+.ww-wake path { fill: none; stroke: var(--kiosk-paper); stroke-width: 5px; animation: ww-wake 700ms linear infinite; }
+.ww-wake path:nth-child(2) { animation-delay: -230ms; }
+.ww-wake path:nth-child(3) { animation-delay: -460ms; }
+.ww-wake .ww-bow { stroke-width: 4px; animation: ww-bow 500ms ease-in-out infinite alternate; }
+@keyframes ww-wake { 0% { opacity: .95; translate: 10px 0; } 100% { opacity: 0; translate: -40px 0; } }
+@keyframes ww-bow { from { translate: 0 0; } to { translate: 4px 0; } }
+.ww-surf-body { fill: color-mix(in srgb, var(--ww-water) 70%, var(--kiosk-paper)); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-surf-foam { fill: none; stroke: var(--kiosk-paper); stroke-width: 6px; }
+.ww-surf-foam.is-thin { stroke-width: 4px; }
+.ww-surf { opacity: 0; animation: ww-surf 1100ms ease-out; }
+@keyframes ww-surf { 0% { opacity: 0; scale: .4 .2; } 25% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; scale: 1.1 .8; translate: 20px 0; } }
+.ww-raft-at.is-waiting .ww-paddle { animation-duration: 3s; }
+.ww-raft-at.is-waiting .ww-bob { animation-duration: 2.6s; }
+.ww-raft-at.is-lost .ww-paddle { animation: none; rotate: 30deg; }
+.ww-paddler.is-duck .ww-head { translate: 0 12px; scale: 1 .9; transition: translate 120ms; }
+.ww-move.is-clear-duck .ww-paddle { animation: none; rotate: 50deg; }
+.ww-eye-shut { fill: none; stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-helmet-leaves path { fill: var(--ww-leaf); stroke: var(--spel-ink); stroke-width: 1.5px; animation: ww-leaves-on 1300ms ease-out both; }
+@keyframes ww-leaves-on { 0% { translate: 0 -30px; opacity: 0; } 20% { translate: 0 0; opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 6px 10px; } }
+.ww-drips path { fill: color-mix(in srgb, var(--ww-water) 60%, var(--kiosk-paper)); stroke: var(--spel-ink); stroke-width: 1px; animation: ww-drip 600ms ease-in calc(var(--k) * 140ms) 3 both; }
+@keyframes ww-drip { from { translate: 0 0; opacity: 1; } to { translate: 0 14px; opacity: 0; } }
+
+/* The moves (origin: the raft's middle). Clears carry on; crashes end where they began. */
+.ww-move.is-clear-swerve { animation: ww-swerve 760ms ease-in-out; }
+@keyframes ww-swerve { 0% { translate: 0 0; rotate: 0deg; } 30% { translate: 4px 18px; rotate: 14deg; } 65% { translate: 4px 16px; rotate: -8deg; } 100% { translate: 0 0; rotate: 0deg; } }
+.ww-move.is-clear-around { animation: ww-around 820ms ease-in-out; }
+@keyframes ww-around { 0% { translate: 0 0; rotate: 0deg; } 35% { translate: 0 -18px; rotate: -16deg; } 70% { translate: 0 -12px; rotate: 10deg; } 100% { translate: 0 0; rotate: 0deg; } }
+.ww-move.is-clear-hop { animation: ww-hop 640ms cubic-bezier(.3, .6, .4, 1); }
+@keyframes ww-hop { 0% { translate: 0 0; rotate: 0deg; } 35% { translate: 0 -24px; rotate: -10deg; scale: 1.05; } 70% { translate: 0 0; rotate: 6deg; scale: 1.08 .9; } 100% { translate: 0 0; rotate: 0deg; scale: 1; } }
+.ww-move.is-clear-dive { animation: ww-dive 800ms ease-in-out; }
+@keyframes ww-dive { 0% { translate: 0 0; rotate: 0deg; } 30% { translate: 10px 8px; rotate: 18deg; scale: .95; } 55% { translate: 14px 14px; rotate: -8deg; scale: 1.06 .9; } 100% { translate: 0 0; rotate: 0deg; scale: 1; } }
+.ww-move.is-clear-duck { animation: ww-duck 760ms ease-out; }
+@keyframes ww-duck { 0% { translate: 0 0; } 40% { translate: 6px 2px; } 100% { translate: 0 0; } }
+
+.ww-move.is-crash-bump { animation: ww-bump 1000ms cubic-bezier(.3, .7, .4, 1); }
+@keyframes ww-bump { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 10% { translate: 8px 0; scale: .82 1.1; } 35% { translate: -40px -6px; rotate: -40deg; scale: 1; } 60% { translate: -30px 4px; rotate: 16deg; } 80% { translate: -12px 0; rotate: -4deg; } 100% { translate: 0 0; rotate: 0deg; } }
+.ww-move.is-crash-teeter { animation: ww-teeter 1100ms ease-in-out; }
+@keyframes ww-teeter { 0% { translate: 0 0; rotate: 0deg; } 18% { translate: 26px -14px; rotate: -16deg; } 32% { translate: 30px -16px; rotate: 10deg; } 46% { translate: 30px -16px; rotate: -12deg; } 60% { translate: 30px -16px; rotate: 8deg; } 78% { translate: 6px 6px; rotate: -6deg; } 100% { translate: 0 0; rotate: 0deg; } }
+.ww-move.is-crash-spin { animation: ww-spin 1300ms cubic-bezier(.3, .2, .4, 1); }
+@keyframes ww-spin { from { rotate: 0deg; } to { rotate: -720deg; } }
+.ww-move.is-crash-splash { animation: ww-splash 1000ms ease-out; }
+@keyframes ww-splash { 0% { translate: 0 0; rotate: 0deg; } 20% { translate: 16px 14px; rotate: 24deg; scale: 1; } 35% { translate: 18px 10px; rotate: 0deg; scale: 1.12 .82; } 60% { translate: 10px 4px; scale: .96 1.05; } 100% { translate: 0 0; scale: 1; } }
+.ww-move.is-crash-chomp { animation: ww-chomp 1000ms ease-out; }
+@keyframes ww-chomp { 0% { translate: 0 0; } 10% { translate: 8px 0; scale: .9 1.08; } 20% { translate: -20px 0; scale: 1; } 30% { translate: -14px 0; rotate: -6deg; } 40% { translate: -22px 0; rotate: 6deg; } 60% { translate: -18px 0; rotate: -3deg; } 100% { translate: 0 0; rotate: 0deg; } }
+.ww-move.is-crash-leaves { animation: ww-leaves 1000ms ease-out; }
+@keyframes ww-leaves { 0% { translate: 0 0; } 15% { translate: -10px 0; rotate: -8deg; } 30% { translate: -6px 0; rotate: 6deg; } 50% { translate: -10px 0; rotate: -4deg; } 100% { translate: 0 0; rotate: 0deg; } }
+.ww-goagain { animation: ww-goagain 480ms ease-out; }
+@keyframes ww-goagain { 0% { translate: 0 0; } 40% { translate: 8px 0; rotate: -3deg; } 100% { translate: 0 0; rotate: 0deg; } }
+
+/* Over the falls: tipping off the lip, down the curtain, a bounce in the lake below. */
+.ww-raft-at.is-over .ww-over { animation: ww-over 1100ms ease-in forwards; }
+@keyframes ww-over {
+  0% { translate: 0 0; rotate: 0deg; scale: 1; }
+  30% { translate: 0 -6px; rotate: -8deg; scale: 1; }
+  55% { translate: 0 34px; rotate: 32deg; scale: .84; }
+  72% { translate: 0 14px; rotate: 6deg; scale: 1.04; }
+  86% { translate: 0 10px; rotate: -3deg; scale: 1; }
+  100% { translate: 0 12px; rotate: 0deg; scale: 1; }
+}
+
+.ww-call {
+  font: 900 25px var(--kid-font); text-anchor: start; fill: var(--kiosk-paper);
+  stroke: var(--spel-ink); stroke-width: 5px; paint-order: stroke; animation: ww-call 1100ms ease-out forwards;
+}
+.ww-call.is-clear, .ww-call.is-wave { fill: var(--mab-e); }
+.ww-call.is-win { fill: var(--kid-go); }
+@keyframes ww-call { 0% { opacity: 0; scale: .5; } 15% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -22px; } }
+
+/* ── The obstacles ──────────────────────────────────────────────────────────── */
+.ww-rock-shine { fill: none; stroke: var(--kiosk-paper); stroke-width: 3px; opacity: .7; }
+.ww-crab-body { fill: var(--accent-getallenkennis); stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-crab-claw { fill: none; stroke: var(--spel-ink); stroke-width: 3px; transform-origin: 0 0; animation: ww-claws 600ms ease-in-out infinite alternate; }
+@keyframes ww-claws { from { scale: 1 1; } to { scale: 1.15 .8; } }
+.ww-crab-eye { fill: var(--spel-ink); }
+.ww-crab { animation: ww-crab 2.4s ease-in-out infinite alternate; }
+@keyframes ww-crab { from { translate: -6px 0; } to { translate: 6px 0; } }
+.ww-ob-rocks.is-crash .ww-crab { animation: ww-crab-hop 700ms ease-out; }
+@keyframes ww-crab-hop { 30% { translate: 0 -16px; } 100% { translate: 0 0; } }
+
+.ww-log-bob { animation: ww-log 2s ease-in-out infinite alternate; }
+@keyframes ww-log { from { rotate: -4deg; translate: 0 -2px; } to { rotate: 4deg; translate: 0 2px; } }
+.ww-log { fill: var(--ww-wood); stroke: var(--spel-ink); stroke-width: 3px; }
+.ww-log-end { fill: color-mix(in srgb, var(--ww-wood) 50%, var(--kiosk-paper)); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-log-ring, .ww-log-bark { fill: none; stroke: var(--spel-ink); stroke-width: 1.5px; opacity: .6; }
+.ww-frog-body, .ww-frog-eye { fill: var(--kid-hill); stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-frog-pupil { fill: var(--spel-ink); }
+.ww-ob-log:not(.is-ahead) .ww-frog { animation: ww-frog-jump 800ms ease-out both; }
+@keyframes ww-frog-jump { 40% { translate: -10px -40px; } 100% { translate: -40px 30px; opacity: 0; } }
+.ww-ob-log.is-crash .ww-log-bob { animation: ww-log-dunk 900ms ease-out; }
+@keyframes ww-log-dunk { 20% { rotate: 12deg; translate: 0 8px; } 60% { rotate: -6deg; } 100% { rotate: 0deg; translate: 0 0; } }
+
+.ww-whirl-bed { fill: var(--ww-water-deep); opacity: .45; }
+.ww-whirl-spin path { fill: none; stroke: var(--kiosk-paper); stroke-width: 4px; opacity: .9; }
+.ww-whirl-spin { animation: ww-whirl 1.6s linear infinite; transform: scale(1, .55); }
+.ww-ob-whirl.is-crash .ww-whirl-spin { animation-duration: 500ms; }
+@keyframes ww-whirl { from { rotate: 0deg; } to { rotate: -360deg; } }
+.ww-whirl-bits circle { fill: var(--ww-leaf); stroke: var(--spel-ink); stroke-width: 1.5px; offset-path: path('M 40 0 A 40 22 0 1 1 -40 0 A 40 22 0 1 1 40 0'); animation: ww-orbit 2.4s linear calc(var(--k) * -.8s) infinite reverse; }
+@keyframes ww-orbit { to { offset-distance: 100%; } }
+
+.ww-step-low { fill: var(--ww-water-deep); opacity: .35; }
+.ww-step-edge { fill: none; stroke: var(--kiosk-paper); stroke-width: 8px; }
+.ww-step-foam ellipse { fill: var(--kiosk-paper); stroke: var(--spel-ink); stroke-width: 2px; transform-box: fill-box; transform-origin: center; animation: ww-mist 900ms ease-in-out calc(var(--k) * -.22s) infinite alternate; }
+.ww-step-streaks path { fill: none; stroke: var(--kiosk-paper); stroke-width: 4px; stroke-dasharray: 10 10; animation: ww-rush 420ms linear calc(var(--k) * -90ms) infinite; }
+
+.ww-croc-bob { animation: ww-croc 1.8s ease-in-out infinite alternate; }
+@keyframes ww-croc { from { translate: 0 2px; } to { translate: 0 -3px; } }
+.ww-croc-back, .ww-croc-snout, .ww-croc-jaw { fill: color-mix(in srgb, var(--kid-hill) 75%, var(--text-main)); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-croc-ridge { fill: none; stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-croc-teeth { fill: var(--kiosk-paper); stroke: var(--spel-ink); stroke-width: 1.2px; }
+.ww-croc-nostril, .ww-croc-pupil { fill: var(--spel-ink); }
+.ww-croc-eyeball { fill: var(--kiosk-paper); stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-croc-eyes { animation: ww-croc-look 3s ease-in-out infinite alternate; }
+@keyframes ww-croc-look { from { translate: -1px 0; } to { translate: 1px 0; } }
+.ww-croc-top { transform-origin: 12px -4px; animation: ww-croc-yawn 3.6s ease-in-out infinite; }
+@keyframes ww-croc-yawn { 0%, 70%, 100% { rotate: 0deg; } 80%, 90% { rotate: 14deg; } }
+.ww-ob-croc:not(.is-ahead) .ww-croc-top { animation: ww-croc-snap 300ms ease-in-out 3 alternate; }
+@keyframes ww-croc-snap { from { rotate: 22deg; } to { rotate: 0deg; } }
+.ww-ob-croc.is-clear .ww-croc-head { animation: ww-croc-sulk 1.2s ease-out 600ms both; }
+@keyframes ww-croc-sulk { 50% { translate: 0 6px; } 100% { translate: 0 2px; } }
+.ww-blade-bit { fill: var(--ww-wood); stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-chomp { animation: ww-chomp-paddle 1100ms ease-out both; }
+@keyframes ww-chomp-paddle { 0% { opacity: 0; } 15% { opacity: 1; rotate: 0deg; } 70% { opacity: 1; rotate: 20deg; translate: 0 0; } 100% { opacity: 0; translate: -50px -40px; rotate: 300deg; } }
+
+.ww-branch-sway { transform-origin: 40px -160px; animation: ww-branch 2.8s ease-in-out infinite alternate; }
+@keyframes ww-branch { from { rotate: -3deg; } to { rotate: 3deg; } }
+.ww-branch-wood { fill: none; stroke: var(--ww-wood); stroke-width: 9px; }
+.ww-branch-wood.is-twig { stroke-width: 5px; }
+.ww-branch-leaf { fill: var(--ww-leaf); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-nest path { fill: var(--ww-wood); stroke: var(--spel-ink); stroke-width: 2px; }
+.ww-ob-branch:not(.is-ahead) .ww-branch-sway { animation: ww-branch-hit 800ms ease-out; }
+@keyframes ww-branch-hit { 20% { rotate: 10deg; } 50% { rotate: -6deg; } 100% { rotate: 0deg; } }
+.ww-leaves path { fill: var(--ww-leaf); stroke: var(--spel-ink); stroke-width: 1.5px; transform: translate(24px, -30px) rotate(var(--a)); animation: ww-leaf-fall 1100ms ease-in calc(var(--k) * 60ms) both; }
+@keyframes ww-leaf-fall { 0% { translate: 0 0; opacity: 1; } 100% { translate: -30px 50px; opacity: 0; } }
+
+/* ── The card ─────────────────────────────────────────────────────────────── */
+.ww-card-art { width: min(220px, 50vw); height: auto; overflow: visible; }
+.ww-card-art.is-left { --ww-team: var(--duel-left); }
+.ww-card-art.is-right { --ww-team: var(--duel-right); }
+.ww-card-water { fill: var(--ww-water); stroke: var(--spel-ink); stroke-width: 3px; }
+
+/* The round is over: what was still drifting toward the rafts sinks away (the lake is no place for a log). */
+.ww-scene.is-between [data-kind] > g { animation: ww-sink 600ms ease-in both; }
+@keyframes ww-sink { to { opacity: 0; scale: .9; } }
+
+/* The rope of buoys between the lanes: the buoys bob on the current. */
+.ww-rope-cord { fill: none; stroke: var(--kiosk-paper); stroke-width: 3px; }
+.ww-buoy ellipse { fill: var(--accent-getallenkennis); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.ww-buoy.is-b ellipse { fill: var(--kiosk-paper); }
+.ww-buoy path { stroke: var(--kiosk-paper); stroke-width: 3px; }
+.ww-buoy.is-b path { stroke: var(--accent-getallenkennis); }
+.ww-buoy { animation: ww-buoy 1.4s ease-in-out infinite alternate; }
+.ww-buoy.is-b { animation-delay: -.7s; }
+@keyframes ww-buoy { from { translate: 0 -2px; } to { translate: 0 2px; } }
+.ww-ob-rocks, .ww-ob-log, .ww-ob-whirl, .ww-ob-drop, .ww-ob-croc { --crs-origin: 50% 50%; }

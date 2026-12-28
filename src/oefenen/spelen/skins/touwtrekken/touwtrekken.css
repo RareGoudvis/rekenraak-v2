@@ -1,0 +1,58 @@
+/* Touwtrekken: the rope across the band of the shared duel screen (duel.css). Flat fills under a thick dark
+   outline (spelen.css tokens); the rope moves by a transform transition. */
+.tt-app {
+  --tt-fur: color-mix(in srgb, var(--accent-vraagstukken) 45%, var(--spel-ink));
+  --duel-scene-h: 50%;
+}
+.tt-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tt-grass { fill: var(--spel-grass); stroke: var(--spel-ink); stroke-width: 3px; }
+.tt-mud { fill: color-mix(in srgb, var(--accent-vraagstukken) 40%, var(--spel-grass)); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.tt-mid { fill: none; stroke: var(--spel-ink); stroke-width: 3px; stroke-dasharray: 6 6; opacity: .6; }
+.tt-mark-line { fill: none; stroke: var(--spel-ink); stroke-width: 3px; }
+.tt-mark-flag { stroke: var(--spel-ink); stroke-width: 2.5px; stroke-linejoin: round; }
+.tt-mark.is-left .tt-mark-flag { fill: var(--duel-left); }
+.tt-mark.is-right .tt-mark-flag { fill: var(--duel-right); }
+
+.tt-pull { transition: transform 450ms var(--ease-spring); }
+.tt-rope { fill: none; stroke: var(--spel-ink); stroke-width: 10px; stroke-linecap: round; }
+.tt-rope-twist { fill: none; stroke: var(--spel-star); stroke-width: 5px; stroke-dasharray: 10 8; stroke-linecap: round; }
+.tt-flag { fill: var(--spel-fill-0); stroke: var(--spel-ink); stroke-width: 3px; stroke-linejoin: round; }
+
+.tt-bear.is-left { --tt-team: var(--duel-left); }
+.tt-bear.is-right { --tt-team: var(--duel-right); }
+.tt-leg { fill: var(--tt-fur); stroke: var(--spel-ink); stroke-width: 3px; }
+.tt-shoe { fill: var(--spel-ink); }
+.tt-shirt { fill: var(--tt-team); stroke: var(--spel-ink); stroke-width: 3.5px; }
+.tt-fur { fill: var(--tt-fur); stroke: var(--spel-ink); stroke-width: 3.5px; }
+.tt-muzzle { fill: var(--kiosk-paper); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.tt-dot { fill: var(--spel-ink); }
+.tt-smile { fill: none; stroke: var(--spel-ink); stroke-width: 2.5px; stroke-linecap: round; }
+.tt-arm { fill: none; stroke: var(--spel-ink); stroke-width: 12px; stroke-linecap: round; }
+.tt-hand { fill: var(--tt-fur); stroke: var(--spel-ink); stroke-width: 3px; }
+.tt-bear-art { stroke-linejoin: round; }
+
+/* A pull: the bear leans back and heaves (dust at its heels); a miss: it wobbles forward; the winner jumps,
+   the other one sits down in the grass. Feet stay as the pivot. Idle: a slow breath. */
+.tt-bear-move { transform-origin: 0 0; animation: tt-breathe 2.2s ease-in-out infinite alternate; }
+.tt-bear.is-right .tt-bear-move { animation-delay: -1.1s; }
+@keyframes tt-breathe { from { transform: rotate(-2deg); } to { transform: rotate(-5deg) translateY(-2px); } }
+.tt-bear-move.is-heave { animation: tt-heave 500ms var(--ease-out) both; }
+@keyframes tt-heave {
+  0% { transform: rotate(0); }
+  40% { transform: rotate(-16deg) translateX(-6px); }
+  100% { transform: rotate(-4deg); }
+}
+.tt-bear-move.is-slip { animation: tt-slip 560ms ease-in-out both; }
+@keyframes tt-slip {
+  0% { transform: rotate(-3deg); }
+  35% { transform: rotate(12deg) translateX(8px); }
+  65% { transform: rotate(4deg) translateX(4px); }
+  100% { transform: rotate(-2deg); }
+}
+.tt-bear-move.is-cheer { animation: tt-cheer 700ms ease-in-out infinite alternate; }
+@keyframes tt-cheer { from { transform: translateY(0); } to { transform: translateY(-26px) rotate(-6deg); } }
+.tt-bear-move.is-fall { animation: tt-fall 700ms var(--ease-spring) both; }
+@keyframes tt-fall { from { transform: rotate(-4deg); } to { transform: rotate(24deg) translate(14px, 6px); } }
+.tt-dust circle { fill: color-mix(in srgb, var(--accent-vraagstukken) 14%, var(--kiosk-paper)); stroke: var(--spel-ink); stroke-width: 2.5px; }
+.tt-dust { animation: tt-dust 600ms var(--ease-out) both; }
+@keyframes tt-dust { 0% { transform: scale(.3); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateX(-20px) scale(1.4); opacity: 0; } }
